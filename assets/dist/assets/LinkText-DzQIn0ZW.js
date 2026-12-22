@@ -1,0 +1,1 @@
+import{j as n}from"./index-XOPHQKc8.js";const o=/(https?:\/\/[^\s<>)\]}]+[^\s<>)\]}.,;:!?])/g;function l({value:t}){return t.split(o).map((e,r)=>/^https?:\/\//.test(e)?n.jsx("a",{className:"break-all font-medium text-primary underline-offset-4 hover:underline",href:e,target:"_blank",rel:"noreferrer",onClick:s=>s.stopPropagation(),children:e},`${e}-${r}`):e)}export{l as L};

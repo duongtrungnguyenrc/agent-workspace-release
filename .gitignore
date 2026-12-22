@@ -1,4 +1,5 @@
 node_modules/
+.sdd-space/
 .vibe-kanban/
 .env
 .env.*

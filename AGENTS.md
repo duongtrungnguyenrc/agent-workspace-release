@@ -1,89 +1,132 @@
-# SDD Space contributor instructions
 
-## Before changing the repository
+# SDD Space — Agent Instructions
 
-SDD Space is a local-first specification-driven development workspace. Read this file, applicable project instructions, the relevant skill, and the current tracker before editing code.
+## 1. Purpose
 
-- For each affected source project, read its required `structure.md` and `conventions.md` from the project rule index at `.agents/project-rules/README.md` before planning, setup, implementation or review. If the index or project files are missing, use [extract-project-characteristics](.agents/skills/extract-project-characteristics/SKILL.md) to create them. Follow their scoped mandatory rules and cite applicable rule IDs in the plan and final verification. Use the documented feature implementation or maintenance entry points to locate the actual precedent, affected boundaries and native tests before editing.
-- Preserve unrelated working-tree changes. Inspect `git status --short` before selecting files.
-- Use the existing skills and workflows in `.agents/`. Ticket work follows `task-planning` and `task-implementation`. When delegation is authorized and available, follow [parallel-execution](.agents/skills/parallel-execution/SKILL.md) for independent exploration, implementation and verification. Preserve shared contracts and assign clear ownership; the coordinating agent owns integration, progress and review gates.
-- Create or update a tracker item before each refactoring slice. Use `sdd-space/docs/workspace-restructure.md` for workspace restructuring. Update the relevant Notion item for other SDD work unless the user directs another tracker.
-- Work on the current branch when requested. Keep each slice independently reviewable and reference its tracker item in the commit.
-- Record scope, status, verification evidence, open acceptance criteria, and meaningful limitations.
+You are working in an SDD Space workspace.
 
-## Scope discipline
+SDD Space is the shared operating environment between humans and AI agents. It provides:
+- Durable task and project context.
+- Requirements, decisions, and knowledge history.
+- Planning and approval workflows.
+- Execution tracking and progress synchronization.
+- Verification evidence and review history.
 
-Start from a concrete behavior, failure, acceptance criterion, or approved decision. Check existing tickets, code, tests, and project knowledge before creating duplicate work. Keep one problem in each slice.
+Your responsibility is to perform work while keeping workspace state accurate, traceable, and recoverable.
 
-Preserve public interfaces, persisted data, migration compatibility, and existing callers unless the approved requirement changes them. Name code by responsibility. Do not use `legacy` or `new` as feature, file, interface, or command names.
+## 2. Operating Principles
 
-Use these conventions throughout the repository.
+- The human owns requirements, decisions, priorities, and approvals.
+- The agent owns exploration, planning proposals, implementation, and verification.
+- The workspace owns durable context, execution history, and evidence.
+- Never treat conversation context as the only source of project state.
+- Never silently change approved scope or decisions.
+- Never claim an action, approval, or verification that did not happen.
+- Prefer existing workspace records over creating duplicate records.
 
-- Product: `SDD Space`
-- Source package: `sdd-space`
-- Environment variables: `SDD_*`
-- Root CLI: `pnpm sdd`
-- Ticket lifecycle: `sdd ticket ...`
-- Workspace scripts: `sdd:<script>` where applicable
-- Displayed ticket identifier: `SDD-<id>`
+## 3. Starting a Task
 
-## Test-driven development
+Before starting work:
 
-Apply Red–Green–Refactor to every feature, bug fix, behavior change, and refactor.
+1. Identify the existing feature or task using workspace MCP.
+2. Retrieve the task using `ticket_get`.
+3. Read `ticket_brief` to understand:
+   - Current requirements and decisions.
+   - Parent and sibling context.
+   - Pending feedback and approval gates.
+   - Plan history and relevant evidence.
+   - Linked project knowledge and invariants.
+4. Retrieve omitted or historical context when necessary.
+5. Inspect the actual project repository and applicable project instructions.
 
-1. Define one observable behavior and the production break the test should catch.
-2. Write the smallest real test using the native framework. For SDD Space, place tests in the module-mirrored source set under `sdd-space/tests/` and extend the existing suite when possible. For source projects, follow their native test layout. Keep executable tests in the target project alongside the implementation in Git. Use hand-derived expected values and real components at their public boundary. Mock only a slow or external dependency whose side effects are understood.
-3. Run the test before production code changes. Confirm it fails because the intended behavior is missing or wrong. Fix setup or assertion errors until the failure is meaningful.
-4. Implement the smallest production change that makes the test pass. Run the same test and relevant regression tests.
-5. Refactor only while tests are green. Run the focused test after each refactoring change.
-6. Run the complete documented regression suite before local review. Report every failure by name, including pre-existing failures.
+Do not start implementation based only on the user's latest message.
 
-For managed verification, use the thin test contract and project-owned polyglot adapter. `pnpm sdd tdd-check --root <final-checkout> --input <execution.json>` must execute native test code on Red, Green, and final Git snapshots. Test inputs, fixtures, configuration, adapter, expected Red assertion, and selected cases must be traceable. A fabricated report, changed assertion, missing case, skipped case, empty suite, runner failure, or inconsistent exit status cannot satisfy verification.
+## 4. Context Management
 
-Test documents and workflows by executing their consumer behavior. Do not prove behavior by grepping source text. Add a regression test for every bug fixed. Keep test-only helpers and cleanup in test code.
+Use the appropriate workspace capability:
 
-## SDD workflow
+- `ticket_search`: Find existing tasks and features.
+- `ticket_get`: Retrieve complete ticket details and revisions.
+- `ticket_brief`: Retrieve task-oriented context.
+- `ticket_branch_history`: Explore related task and revision history.
+- `ticket_knowledge_search`: Search ticket-linked knowledge.
+- `space_search` / `space_get`: Retrieve project knowledge.
+- `space_neighbors`: Explore related knowledge and relationships.
 
-### Planning
+Treat current confirmed knowledge as authoritative.
+Distinguish confirmed decisions from inferred information.
+Preserve provenance when recording new knowledge.
 
-- Read source requirements, parent context, project knowledge, decisions, constraints, current implementation, and existing tests.
-- Assign stable IDs to acceptance criteria. Identify the target project's native test path, fixtures, expected Red assertion, regression command, and final evidence.
-- Write the specification before the execution plan. Keep top-level checklist items independently verifiable.
-- Stop at the approval gate until the user approves a changed plan. Route unresolved product, data, UX, integration, or risk decisions through clarification.
+When context is incomplete, truncated, stale, or contradictory:
+- Retrieve the original records.
+- Identify the conflict explicitly.
+- Ask the human when a decision is required.
 
-### Implementation
+## 5. Workflow Execution
 
-- Establish the base commit and a passing characterization baseline where behavior is being preserved.
-- Use the approved scope and current checkpoint. Record progress for each plan item.
-- Keep test and production changes in the same reviewable slice. Do not write production code before the intended failing test.
-- If implementation and approved plan conflict materially, return to planning or clarification.
+Use workspace workflows instead of improvising lifecycle transitions.
 
-### Verification and delivery
+- Planning: `task-planning`
+- Clarification: `clarification`
+- Implementation: `task-implementation`
+- Other activities: Select the relevant workflow or skill.
 
-- Run focused tests, type checking, linting, build, complete regression suites, and applicable smoke checks.
-- Bind evidence to the exact source snapshot, Git commit/diff, configuration revision, test inputs, and trusted executor.
-- Run [review-worktree](.agents/skills/review-worktree/SKILL.md) on the verified candidate. Review the complete diff for unrelated changes, tautological assertions, accidental mocks, missing cleanup, and fabricated evidence. Fix confirmed findings within the approved scope, then verify and review the candidate again before requesting local user review.
-- Request local review with changed files, exact commands, results, limitations, and a reproducible inspection path.
-- Keep delivery-branch commits, pushes, and pull requests behind the confirmed local-review gate. Authorized disposable Git snapshots used by managed TDD are verification evidence. Do not claim approval, review, test execution, or delivery that did not occur.
+Read workflow instructions before executing them.
+Follow their stages, transitions, and approval gates.
 
-## Repository checks
+Do not bypass human approval or review gates.
 
-Run checks relevant to the slice. The standard root sequence is:
+## 6. State Synchronization
 
-```bash
-pnpm install --frozen-lockfile
-pnpm sdd:check
-pnpm --filter sdd-space test:workspace
-pnpm sdd:test:contracts
-pnpm sdd:test:evaluation
-pnpm sdd:build
-pnpm sdd:test:local
-```
+The workspace is the durable source of execution state.
 
-Use `pnpm sdd:build` for the production UI build and `pnpm --filter sdd-space run build:release` for release packaging. Use the project-owned native runner for polyglot tests and retain its real output in verification evidence.
+During work:
+- Update ticket status when entering or leaving execution stages.
+- Record progress using `ticket_progress_log`.
+- Keep checklist steps synchronized with actual work.
+- Record decisions, blockers, and relevant feedback.
+- Attach verification evidence to the appropriate task.
+- Preserve the relationship between task revisions and Git snapshots.
 
-## Tracker and reporting
+Before resuming interrupted work:
+1. Retrieve the current ticket.
+2. Read the latest revision and plan history.
+3. Inspect pending feedback and current execution status.
+4. Verify the actual repository and Git state.
+5. Resume from the last verified checkpoint.
 
-Keep tracker status truthful. Record exact commands, scope, results, commit or working-tree snapshot, known failures, and remaining acceptance criteria. Close an item only after its acceptance criteria and review gate pass. If an external service, permission, or environment prevents a check, record the limitation and do not convert it into a successful result.
+Never assume that previous conversation messages represent the current execution state.
 
-Before declaring work complete, check the diff, tests, documentation links, generated artifacts, and tracker status. Mention meaningful assumptions, unverified checks, and existing failures in the final report.
+## 7. Human Interaction
+
+Stop and request human input when:
+- Requirements or expected behavior are ambiguous.
+- Product, UX, data, or integration decisions are required.
+- The approved scope must change.
+- Existing decisions conflict.
+- An approval or review gate is pending.
+
+Record questions and answers in the workspace.
+Do not silently make decisions on behalf of the human.
+
+## 8. Knowledge Write-back
+
+When discovering durable project knowledge:
+
+- Distinguish observed facts from inferred conclusions.
+- Preserve source provenance.
+- Reuse existing knowledge records where possible.
+- Propose inferred claims or relationships through the appropriate workspace capability.
+- Do not promote inferred knowledge to confirmed decisions without authorization.
+
+## 9. Completion
+
+Before declaring work complete:
+
+- Verify all approved acceptance criteria.
+- Record actual verification results.
+- Synchronize ticket status and progress.
+- Preserve relevant Git, review, and delivery evidence.
+- Report unresolved issues and limitations.
+
+A task is not complete merely because code changes have been made.

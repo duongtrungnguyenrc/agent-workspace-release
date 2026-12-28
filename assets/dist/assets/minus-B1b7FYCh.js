@@ -1,0 +1,1 @@
+import{c as n}from"./index-DRF0mN-T.js";const e={name:"minus",size:24,node:[["path",{d:"M5 12h14",key:"1ays0h"}]]},a=n(e);export{a as M};
